@@ -3,11 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pedido de namoro</title>
-    <meta
-      name="claude:search"
-      content="Um pedido de namoro interativo com clima de fantasia romântica: brilhos dourados e rosados, moldura de flores e uma pergunta com botões Sim e Não. O Sim mostra uma imagem fofa com corações caindo; o Não leva a uma tela de game over que pergunta se quer voltar ao ponto de partida."
-    />
+    <title>&gt;&lt;</title>
+    <meta name="description" content="chegou uma cartinha pra você ^^" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://larimones.github.io/ffxiv/" />
+    <meta property="og:title" content="&gt;&lt;" />
+    <meta property="og:description" content="chegou uma cartinha pra você ^^" />
+    <meta property="og:image" content="https://larimones.github.io/ffxiv/img/previa.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Uma cartinha fechada com selo de coração" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -275,6 +281,12 @@
           transform: translate(-50%, -50%) scale(1.08);
         }
       }
+      .fofo {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(22px, 3.6vw, 30px);
+        color: var(--cream);
+        margin: 0;
+      }
       .dica {
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-style: italic;
@@ -496,6 +508,7 @@
     </button>
 
     <section class="tela on" id="abrir">
+      <p class="fofo">chegou uma cartinha pra você &gt;&lt;</p>
       <button class="carta" id="abre" type="button" aria-label="Abrir a carta">
         <svg class="selo" viewBox="0 0 70 70" aria-hidden="true">
           <circle cx="35" cy="35" r="31" fill="#b9666b" />
@@ -511,7 +524,7 @@
           <path d="M35 47 C18 37 22 21 35 29 C48 21 52 37 35 47z" fill="#F5EBE0" />
         </svg>
       </button>
-      <p class="dica">Toque para abrir</p>
+      <p class="dica">toque para abrir ^^</p>
     </section>
 
     <section class="tela" id="pergunta">
@@ -528,8 +541,8 @@
         <span class="nome">Elize Matsunaga</span> <em>e viver um yuri comigo?</em>
       </h1>
       <div class="acoes">
-        <button class="sim" id="bSim" type="button">Sim</button>
-        <button class="nao" id="bNao" type="button">Não</button>
+        <button class="sim" id="bSim" type="button">Sim ^^</button>
+        <button class="nao" id="bNao" type="button">Não &gt;&lt;</button>
       </div>
     </section>
 
@@ -539,7 +552,8 @@
         <img src="img/sim.jpg" alt="As duas personagens abraçadas se beijando ao pôr do sol" />
         <svg class="flor br" viewBox="0 0 170 170" aria-hidden="true"><use href="#buque" /></svg>
       </div>
-      <h2 class="eba">eba</h2>
+      <h2 class="eba">eba ^^</h2>
+      <p class="fofo">agora é oficial &gt;&lt;</p>
     </section>
 
     <section class="tela" id="nao">
