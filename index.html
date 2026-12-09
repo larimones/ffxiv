@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pedido de namoro</title>
+    <meta
+      name="claude:search"
+      content="Um pedido de namoro interativo com clima de fantasia romântica: brilhos dourados e rosados, moldura de flores e uma pergunta com botões Sim e Não. O Sim mostra uma imagem fofa com corações caindo; o Não leva a uma tela de game over que pergunta se quer voltar ao ponto de partida."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Nunito:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE  occasion, tender and whimsical: a love letter from a fantasy world
+   IDEA   a sealed letter that opens into a storybook page, with a game-over dialog for the wrong answer
+   PICTURE their own screenshots, framed by glowing light trails and painted rose clusters
+   COLOUR warm charcoal night, rose #E5989B, sand #E6CCB2, cream #F5EBE0
+   TYPE   Cormorant Garamond for the question, Marcellus for game dialog, Nunito for buttons
+   LAYOUT one centred scene per screen; picture first, words under it; on phones the same, narrower */
+      :root {
+        color-scheme: dark;
+        --bg: #1d1719;
+        --bg2: #2a2124;
+        --rose: #e5989b;
+        --sand: #e6ccb2;
+        --cream: #f5ebe0;
+        --rose-d: #b9666b;
+        --ink: #f5ebe0;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.5 Nunito,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        transition: background-color 1.2s;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(60% 50% at 50% 42%, rgba(229, 152, 155, 0.22), transparent 70%),
+          radial-gradient(40% 35% at 20% 85%, rgba(230, 204, 178, 0.12), transparent 70%),
+          radial-gradient(35% 30% at 85% 15%, rgba(230, 204, 178, 0.1), transparent 70%);
+        transition: opacity 1.2s;
+      }
+      body[data-tela='nao'] {
+        background: #0e0c0d;
+      }
+      body[data-tela='nao']::before {
+        opacity: 0.15;
+      }
+      #fx {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .tela {
+        position: relative;
+        z-index: 1;
+        min-height: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(18px, 3vh, 30px);
+        padding: clamp(28px, 5vh, 56px) max(5vw, 16px);
+        text-align: center;
+      }
+      .tela.on {
+        display: flex;
+        animation: surge 0.9s ease both;
+      }
+      @keyframes surge {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      h1,
+      h2 {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        margin: 0;
+        text-wrap: balance;
+        color: var(--cream);
+      }
+      h1 {
+        font-size: clamp(30px, 5.2vw, 50px);
+        max-width: 20ch;
+      }
+      h1 em {
+        font-style: italic;
+        font-weight: 500;
+        color: var(--sand);
+      }
+      h1 .nome {
+        color: var(--rose);
+      }
+      .moldura {
+        position: relative;
+        width: min(100%, 780px);
+      }
+      .moldura img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 22px;
+        border: 1.5px solid rgba(230, 204, 178, 0.55);
+        box-shadow:
+          0 0 0 6px rgba(229, 152, 155, 0.1),
+          0 0 46px rgba(229, 152, 155, 0.38),
+          0 0 110px rgba(230, 204, 178, 0.16);
+      }
+      .moldura.alta {
+        width: auto;
+      }
+      .moldura.alta img {
+        width: auto;
+        max-width: 100%;
+        max-height: min(66vh, 720px);
+        border-radius: 46% 46% 22px 22px/22% 22% 22px 22px;
+      }
+      .flor {
+        position: absolute;
+        width: clamp(96px, 17vw, 170px);
+        height: auto;
+        pointer-events: none;
+        filter: drop-shadow(0 0 10px rgba(229, 152, 155, 0.45));
+      }
+      .flor.tl {
+        left: clamp(-34px, -3vw, -18px);
+        top: clamp(-34px, -3vw, -18px);
+      }
+      .flor.br {
+        right: clamp(-34px, -3vw, -18px);
+        bottom: clamp(-34px, -3vw, -18px);
+        transform: rotate(180deg);
+      }
+      .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+      }
+      button {
+        font:
+          700 18px/1 Nunito,
+          system-ui,
+          sans-serif;
+        min-height: 52px;
+        min-width: 140px;
+        padding: 0 30px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          background-color 0.2s;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--cream);
+        outline-offset: 3px;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      .sim {
+        background: var(--rose);
+        color: #2a1a1c;
+        border: 0;
+        box-shadow: 0 0 24px rgba(229, 152, 155, 0.55);
+      }
+      .sim:hover {
+        box-shadow: 0 0 38px rgba(229, 152, 155, 0.85);
+        transform: translateY(-2px);
+      }
+      .nao {
+        background: transparent;
+        color: var(--sand);
+        border: 1.5px solid rgba(230, 204, 178, 0.6);
+      }
+      .nao:hover {
+        background: rgba(230, 204, 178, 0.1);
+        transform: translateY(-2px);
+      }
+      /* abrir: carta com selo */
+      .carta {
+        position: relative;
+        width: min(88vw, 420px);
+        aspect-ratio: 7/5;
+        background: linear-gradient(160deg, var(--cream), var(--sand));
+        border-radius: 10px;
+        box-shadow:
+          0 0 60px rgba(229, 152, 155, 0.35),
+          0 18px 40px rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      .carta::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            to bottom right,
+            transparent 49.6%,
+            rgba(185, 102, 107, 0.25) 50%,
+            transparent 50.4%
+          ),
+          linear-gradient(
+            to bottom left,
+            transparent 49.6%,
+            rgba(185, 102, 107, 0.25) 50%,
+            transparent 50.4%
+          );
+      }
+      .carta::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 56%;
+        background: linear-gradient(170deg, #efdcc9, #e3c3a6);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+      .selo {
+        position: absolute;
+        left: 50%;
+        top: 56%;
+        width: 70px;
+        height: 70px;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        filter: drop-shadow(0 3px 4px rgba(60, 20, 25, 0.5));
+      }
+      .carta:hover {
+        transform: translateY(-3px) rotate(-1deg);
+      }
+      .carta:hover .selo {
+        animation: pulsa 1s ease-in-out infinite;
+      }
+      @keyframes pulsa {
+        50% {
+          transform: translate(-50%, -50%) scale(1.08);
+        }
+      }
+      .dica {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-style: italic;
+        font-size: 24px;
+        color: var(--sand);
+        margin: 0;
+      }
+      /* sim */
+      .eba {
+        font-size: clamp(56px, 11vw, 104px);
+        font-style: italic;
+        color: var(--rose);
+        text-shadow: 0 0 28px rgba(229, 152, 155, 0.7);
+      }
+      /* nao: game over */
+      #nao .moldura img {
+        border-color: rgba(230, 204, 178, 0.25);
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+        filter: saturate(0.75) brightness(0.9);
+      }
+      #nao .moldura.alta img {
+        border-radius: 18px;
+        max-height: min(58vh, 640px);
+      }
+      .dialogo {
+        width: min(100%, 480px);
+        padding: 22px 26px 24px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(42, 33, 36, 0.94), rgba(22, 18, 20, 0.96));
+        border: 1.5px solid rgba(230, 204, 178, 0.55);
+        box-shadow:
+          inset 0 0 0 4px rgba(14, 12, 13, 0.9),
+          inset 0 0 0 5px rgba(230, 204, 178, 0.18),
+          0 10px 40px rgba(0, 0, 0, 0.6);
+        display: grid;
+        gap: 18px;
+        justify-items: center;
+      }
+      .dialogo p {
+        margin: 0;
+        font:
+          400 clamp(22px, 4vw, 28px)/1.25 Marcellus,
+          Georgia,
+          serif;
+        color: var(--cream);
+      }
+      .yes {
+        background: transparent;
+        border: 0;
+        color: var(--sand);
+        font:
+          400 24px/1 Marcellus,
+          Georgia,
+          serif;
+        min-width: 0;
+        padding: 0 22px 0 40px;
+        position: relative;
+        border-radius: 8px;
+      }
+      .yes::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        width: 0;
+        height: 0;
+        border: 9px solid transparent;
+        border-left: 14px solid var(--rose);
+        transform: translateY(-50%);
+        animation: aponta 1s ease-in-out infinite;
+      }
+      .yes:hover,
+      .yes:focus-visible {
+        color: var(--cream);
+        background: rgba(230, 204, 178, 0.08);
+      }
+      @keyframes aponta {
+        50% {
+          transform: translate(5px, -50%);
+        }
+      }
+      #mute {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 3;
+        min-width: 0;
+        width: 46px;
+        height: 46px;
+        min-height: 0;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(29, 23, 25, 0.7);
+        border: 1px solid rgba(230, 204, 178, 0.45);
+        color: var(--sand);
+      }
+      #mute svg {
+        width: 22px;
+        height: 22px;
+      }
+      #mute[hidden] {
+        display: none;
+      }
+      .defs {
+        position: absolute;
+      }
+      #mute[aria-pressed='true'] .onda {
+        display: none;
+      }
+      #mute[aria-pressed='false'] .xis {
+        display: none;
+      }
+      @media (max-width: 600px) {
+        button {
+          min-width: 120px;
+          padding: 0 24px;
+        }
+        .moldura.alta img {
+          max-height: 58vh;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tela.on {
+          animation: none;
+        }
+        .yes::before,
+        .carta:hover .selo {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body data-tela="abrir">
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <svg class="defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <radialGradient id="gp" cx="45%" cy="40%" r="65%">
+          <stop offset="0" stop-color="#F5D3D1" />
+          <stop offset="1" stop-color="#D9787D" />
+        </radialGradient>
+        <radialGradient id="gs" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#F5EBE0" />
+          <stop offset="1" stop-color="#D8B593" />
+        </radialGradient>
+        <symbol id="rosa" viewBox="-22 -22 44 44">
+          <g fill="url(#gp)" stroke="#b9666b" stroke-width=".6">
+            <ellipse cx="0" cy="-11" rx="9" ry="11" />
+            <ellipse cx="0" cy="-11" rx="9" ry="11" transform="rotate(72)" />
+            <ellipse cx="0" cy="-11" rx="9" ry="11" transform="rotate(144)" />
+            <ellipse cx="0" cy="-11" rx="9" ry="11" transform="rotate(216)" />
+            <ellipse cx="0" cy="-11" rx="9" ry="11" transform="rotate(288)" />
+          </g>
+          <circle r="8" fill="#e8a6a8" stroke="#b9666b" stroke-width=".6" />
+          <path d="M-4 -1 q4 -6 8 0 q-4 5 -8 0z" fill="#c9787c" />
+        </symbol>
+        <symbol id="botao" viewBox="-12 -12 24 24">
+          <g fill="url(#gs)">
+            <circle cx="0" cy="-6" r="5.5" />
+            <circle cx="5.7" cy="-1.9" r="5.5" />
+            <circle cx="3.5" cy="4.9" r="5.5" />
+            <circle cx="-3.5" cy="4.9" r="5.5" />
+            <circle cx="-5.7" cy="-1.9" r="5.5" />
+          </g>
+          <circle r="3" fill="#E5989B" />
+        </symbol>
+        <symbol id="folha" viewBox="-6 -14 12 28">
+          <path d="M0 -13 C7 -6 7 6 0 13 C-7 6 -7 -6 0 -13z" fill="#c9a98c" />
+          <path d="M0 -11 V11" stroke="#9c7f66" stroke-width=".8" />
+        </symbol>
+        <symbol id="coracao" viewBox="-12 -11 24 22">
+          <path d="M0 9 C-14 0 -10 -12 0 -5 C10 -12 14 0 0 9z" fill="#E5989B" />
+        </symbol>
+        <symbol id="buque" viewBox="0 0 170 170">
+          <path
+            d="M8 150 C30 90 70 40 150 14"
+            fill="none"
+            stroke="#E6CCB2"
+            stroke-width="1.4"
+            opacity=".75"
+          />
+          <path
+            d="M14 120 C40 80 52 50 60 10"
+            fill="none"
+            stroke="#E6CCB2"
+            stroke-width="1"
+            opacity=".5"
+          />
+          <use href="#folha" x="66" y="40" width="14" height="30" transform="rotate(-40 73 55)" />
+          <use href="#folha" x="100" y="22" width="12" height="26" transform="rotate(60 106 35)" />
+          <use href="#folha" x="22" y="92" width="14" height="30" transform="rotate(30 29 107)" />
+          <use href="#folha" x="8" y="60" width="12" height="26" transform="rotate(-20 14 73)" />
+          <use href="#rosa" x="14" y="14" width="64" height="64" />
+          <use href="#rosa" x="66" y="4" width="40" height="40" />
+          <use href="#rosa" x="4" y="66" width="42" height="42" />
+          <use href="#botao" x="112" y="10" width="22" height="22" />
+          <use href="#botao" x="40" y="70" width="20" height="20" />
+          <use href="#botao" x="6" y="118" width="18" height="18" />
+          <use href="#coracao" x="136" y="2" width="18" height="16" />
+          <use href="#coracao" x="18" y="140" width="14" height="12" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <button id="mute" type="button" aria-pressed="false" aria-label="Silenciar música" hidden>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+        <path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+        <path class="xis" d="M16 9l6 6M22 9l-6 6" />
+      </svg>
+    </button>
+
+    <section class="tela on" id="abrir">
+      <button class="carta" id="abre" type="button" aria-label="Abrir a carta">
+        <svg class="selo" viewBox="0 0 70 70" aria-hidden="true">
+          <circle cx="35" cy="35" r="31" fill="#b9666b" />
+          <circle
+            cx="35"
+            cy="35"
+            r="25"
+            fill="none"
+            stroke="#E5989B"
+            stroke-width="2"
+            stroke-dasharray="3 4"
+          />
+          <path d="M35 47 C18 37 22 21 35 29 C48 21 52 37 35 47z" fill="#F5EBE0" />
+        </svg>
+      </button>
+      <p class="dica">Toque para abrir</p>
+    </section>
+
+    <section class="tela" id="pergunta">
+      <div class="moldura">
+        <svg class="flor tl" viewBox="0 0 170 170" aria-hidden="true"><use href="#buque" /></svg>
+        <img
+          src="img/pergunta.jpg"
+          alt="As duas personagens sentadas lado a lado no alto de uma torre, olhando um céu cheio de estrelas"
+        />
+        <svg class="flor br" viewBox="0 0 170 170" aria-hidden="true"><use href="#buque" /></svg>
+      </div>
+      <h1>
+        <span class="nome">Daibe Fio</span>, aceita namorar
+        <span class="nome">Elize Matsunaga</span> <em>e viver um yuri comigo?</em>
+      </h1>
+      <div class="acoes">
+        <button class="sim" id="bSim" type="button">Sim</button>
+        <button class="nao" id="bNao" type="button">Não</button>
+      </div>
+    </section>
+
+    <section class="tela" id="sim">
+      <div class="moldura alta">
+        <svg class="flor tl" viewBox="0 0 170 170" aria-hidden="true"><use href="#buque" /></svg>
+        <img src="img/sim.jpg" alt="As duas personagens abraçadas se beijando ao pôr do sol" />
+        <svg class="flor br" viewBox="0 0 170 170" aria-hidden="true"><use href="#buque" /></svg>
+      </div>
+      <h2 class="eba">eba</h2>
+    </section>
+
+    <section class="tela" id="nao">
+      <div class="moldura alta">
+        <img
+          src="img/nao.jpg"
+          alt="A personagem de vermelho caída no chão de pedra, com a outra ajoelhada ao lado"
+        />
+      </div>
+      <div class="dialogo" role="dialog" aria-labelledby="ret">
+        <p id="ret">Return to starting point?</p>
+        <button class="yes" id="bYes" type="button">Yes</button>
+      </div>
+    </section>
+
+    <audio id="au" src="musica.mp3" loop preload="auto"></audio>
+
+    <script>
+      {
+        const $ = (s) => document.querySelector(s)
+        const au = $('#au'),
+          mute = $('#mute')
+        const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches
+        let modo = 'abrir'
+
+        au.addEventListener(
+          'canplay',
+          () => {
+            mute.hidden = false
+          },
+          { once: true },
+        )
+        au.addEventListener('error', () => {
+          mute.hidden = true
+        })
+
+        function tocar() {
+          try {
+            const p = au.play()
+            if (p && p.catch) p.catch(() => {})
+          } catch (e) {}
+        }
+        function somNormal() {
+          au.volume = 1
+          au.playbackRate = 1
+        }
+        function somGameOver() {
+          au.volume = 0.45
+          try {
+            au.preservesPitch = false
+          } catch (e) {}
+          au.playbackRate = 0.8
+        }
+
+        function mostra(id) {
+          document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('on', t.id === id))
+          document.body.dataset.tela = id
+          modo = id
+          window.scrollTo(0, 0)
+          const foco = { pergunta: '#bSim', nao: '#bYes' }[id]
+          if (foco) setTimeout(() => $(foco).focus({ preventScroll: true }), 50)
+          if (id === 'sim') chuva()
+        }
+
+        $('#abre').addEventListener('click', () => {
+          tocar()
+          mostra('pergunta')
+        })
+        $('#bSim').addEventListener('click', () => {
+          somNormal()
+          mostra('sim')
+        })
+        $('#bNao').addEventListener('click', () => {
+          somGameOver()
+          mostra('nao')
+        })
+        $('#bYes').addEventListener('click', () => {
+          somNormal()
+          mostra('pergunta')
+        })
+        mute.addEventListener('click', () => {
+          au.muted = !au.muted
+          mute.setAttribute('aria-pressed', String(au.muted))
+          mute.setAttribute('aria-label', au.muted ? 'Ligar música' : 'Silenciar música')
+          if (!au.muted && au.paused) tocar()
+        })
+
+        /* brilhos, rastros de luz e chuva de corações */
+        const cv = $('#fx'),
+          cx = cv.getContext('2d')
+        let W = 0,
+          H = 0,
+          dpr = 1
+        const cores = ['229,152,155', '230,204,178', '245,235,224']
+        const brilhos = [],
+          rastros = [],
+          queda = []
+        let seed = 7
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+
+        function ajusta() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2)
+          W = innerWidth
+          H = innerHeight
+          cv.width = W * dpr
+          cv.height = H * dpr
+          cx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        }
+        const ro = new ResizeObserver(ajusta)
+        ro.observe(document.documentElement)
+        ajusta()
+
+        for (let i = 0; i < 70; i++)
+          brilhos.push({
+            x: rnd(),
+            y: rnd(),
+            r: 0.6 + rnd() * 1.8,
+            v: 0.02 + rnd() * 0.06,
+            f: rnd() * 6.28,
+            c: cores[i % 3],
+          })
+
+        function novoRastro() {
+          const daEsq = rnd() < 0.5
+          rastros.push({
+            x: daEsq ? -0.1 : 1.1,
+            y: 0.15 + rnd() * 0.6,
+            vx: (daEsq ? 1 : -1) * (0.0035 + rnd() * 0.003),
+            vy: (rnd() - 0.5) * 0.0016,
+            onda: rnd() * 6.28,
+            vida: 0,
+            hist: [],
+            c: cores[rnd() < 0.6 ? 0 : 1],
+          })
+        }
+
+        function chuva() {
+          if (calmo) return
+          for (let i = 0; i < 70; i++)
+            queda.push({
+              x: rnd() * W,
+              y: -20 - rnd() * H * 0.9,
+              s: 6 + rnd() * 10,
+              vy: 1 + rnd() * 1.6,
+              vx: (rnd() - 0.5) * 0.6,
+              a: rnd() * 6.28,
+              va: (rnd() - 0.5) * 0.05,
+              tipo: rnd() < 0.55 ? 'c' : 'p',
+              c: cores[rnd() < 0.7 ? 0 : 1],
+            })
+        }
+
+        function coracao(s) {
+          cx.beginPath()
+          cx.moveTo(0, s * 0.35)
+          cx.bezierCurveTo(-s * 1.2, -s * 0.35, -s * 0.55, -s * 1.1, 0, -s * 0.45)
+          cx.bezierCurveTo(s * 0.55, -s * 1.1, s * 1.2, -s * 0.35, 0, s * 0.35)
+          cx.fill()
+        }
+
+        let t = 0
+        function quadro() {
+          t += 1
+          cx.clearRect(0, 0, W, H)
+          const escuro = modo === 'nao'
+          cx.globalCompositeOperation = 'lighter'
+          for (const b of brilhos) {
+            if (!calmo) {
+              b.y -= (b.v / H) * (escuro ? 0.4 : 1)
+              if (b.y < -0.02) {
+                b.y = 1.02
+                b.x = rnd()
+              }
+            }
+            const a = (escuro ? 0.18 : 0.55) * (0.5 + 0.5 * Math.sin(t * 0.03 + b.f))
+            const g = cx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, b.r * 5)
+            g.addColorStop(0, `rgba(${escuro ? '200,200,215' : b.c},${a})`)
+            g.addColorStop(1, 'rgba(0,0,0,0)')
+            cx.fillStyle = g
+            cx.fillRect(b.x * W - b.r * 5, b.y * H - b.r * 5, b.r * 10, b.r * 10)
+          }
+          if (!calmo && !escuro) {
+            if (rastros.length < 3 && rnd() < 0.012) novoRastro()
+            for (let i = rastros.length - 1; i >= 0; i--) {
+              const r = rastros[i]
+              r.vida += 1
+              r.x += r.vx
+              r.y += r.vy + Math.sin(r.vida * 0.04 + r.onda) * 0.0012
+              r.hist.push([r.x * W, r.y * H])
+              if (r.hist.length > 46) r.hist.shift()
+              for (let k = 1; k < r.hist.length; k++) {
+                const p = k / r.hist.length
+                cx.strokeStyle = `rgba(${r.c},${p * 0.45})`
+                cx.lineWidth = p * 3.2
+                cx.beginPath()
+                cx.moveTo(r.hist[k - 1][0], r.hist[k - 1][1])
+                cx.lineTo(r.hist[k][0], r.hist[k][1])
+                cx.stroke()
+              }
+              if (r.x < -0.2 || r.x > 1.2) rastros.splice(i, 1)
+            }
+          }
+          cx.globalCompositeOperation = 'source-over'
+          if (modo === 'sim') {
+            for (let i = queda.length - 1; i >= 0; i--) {
+              const q = queda[i]
+              q.y += q.vy
+              q.x += q.vx + Math.sin((q.y + i) * 0.02) * 0.4
+              q.a += q.va
+              cx.save()
+              cx.translate(q.x, q.y)
+              cx.rotate(q.a)
+              cx.fillStyle = `rgba(${q.c},.85)`
+              if (q.tipo === 'c') coracao(q.s)
+              else {
+                cx.beginPath()
+                cx.ellipse(0, 0, q.s * 0.45, q.s * 0.8, 0, 0, 6.28)
+                cx.fill()
+              }
+              cx.restore()
+              if (q.y > H + 30) queda.splice(i, 1)
+            }
+          } else if (queda.length) queda.length = 0
+          requestAnimationFrame(quadro)
+        }
+        requestAnimationFrame(quadro)
+      }
+    </script>
+  </body>
+</html>
